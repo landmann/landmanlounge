@@ -8,6 +8,12 @@ import { journey } from './journey';
 import { landmarks, type Landmark } from './landmarks';
 import type { Pursuit } from './pursuits';
 
+export interface Flag {
+	place: string;
+	x: number;
+	y: number;
+}
+
 export interface Anchor {
 	kind: 'stop' | 'port';
 	pursuit: Pursuit;
@@ -16,6 +22,7 @@ export interface Anchor {
 	label: 'left' | 'right';
 	x: number;
 	y: number;
+	cities?: Flag[];
 }
 
 export interface Atlas {
@@ -33,7 +40,7 @@ export interface Atlas {
 const width = 4000;
 const height = 2080;
 const smallestIsland = 7;
-const pointSpacing = 4;
+const pointSpacing = 2.5;
 const smallestRing = 6;
 const largestLand = 3_000_000;
 const overseas = 0.8;
@@ -156,7 +163,7 @@ export function buildAtlas(): Atlas {
 		anchors: journey.flatMap((chapter): Anchor[] =>
 			chapter.kind === 'stop'
 				? [{ kind: 'stop', pursuit: chapter.pursuit, place: chapter.place, country: chapter.country, label: chapter.label ?? 'right', ...at(...chapter.coordinates) }]
-				: chapter.ports.map((port) => ({ kind: 'port', pursuit: chapter.pursuit, place: port.place, country: port.country, label: 'right', ...at(...port.coordinates) })),
+				: chapter.ports.map((port) => ({ kind: 'port', pursuit: chapter.pursuit, place: port.place, country: port.country, label: 'right', ...at(...port.coordinates), cities: port.cities?.map(({ place, coordinates }) => ({ place, ...at(...coordinates) })) })),
 		),
 		seas: [
 			{ name: 'Atlantic Ocean', ...at(-38, 27), size: 34 },

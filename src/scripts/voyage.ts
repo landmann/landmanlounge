@@ -4,6 +4,7 @@ import type { Landmark } from '../lib/landmarks';
 import { pursuits } from '../lib/pursuits';
 
 type Point = { x: number; y: number };
+type Nameplate = { place: string; x: number; y: number; dx: number; dy: number; align: 'left' | 'right' };
 
 const ink = '#3b2a1a';
 const route = '#a63a24';
@@ -124,6 +125,7 @@ const places = scenes.filter((scene) => scene.dataset.scene === 'place');
 const ports = [...document.querySelectorAll<HTMLElement>('[data-port]')];
 const markers = [...new Map(atlas.anchors.map((anchor, index) => [anchor.place, { ...anchor, index }] as const).reverse()).values()].reverse()
 	.sort((a, b) => Number(a.kind === 'stop') - Number(b.kind === 'stop'));
+const flags = [...new Map(atlas.anchors.flatMap(({ cities }, index) => (cities ?? []).map((flag) => [flag.place, { ...flag, index }] as const)).reverse()).values()].sort((a, b) => a.y - b.y);
 const keys = [...document.querySelectorAll<HTMLElement>('[data-pursuit]')];
 
 let width = 0;
@@ -132,11 +134,70 @@ let ratio = 1;
 let views: ZoomView[] = [];
 let flights: ((t: number) => ZoomView)[] = [];
 let holds: { start: number; end: number }[] = [];
+let nameplates: Nameplate[][] = [];
+
+let townType = 20;
+const closestScale = 4.5;
+
+function nameTowns(anchor: Atlas['anchors'][number], [centerX, , viewWidth]: ZoomView): Nameplate[] {
+	const scale = width / viewWidth;
+	const rim = centerX * scale - width / 2;
+	pen.font = `${townType}px "IM Fell English"`;
+	const cities = anchor.cities ?? [];
+	const taken: [number, number, number, number][] = cities.map(({ x, y }) => [x * scale - 3, y * scale - 18, x * scale + 12, y * scale + 2]);
+	taken.push([rim - 1000, -1e6, rim + 10, 1e6], [rim + width - 10, -1e6, rim + width + 1000, 1e6]);
+	for (const marker of markers) {
+		const size = marker.kind === 'stop' ? 1.3 : 1.1;
+		const center = marker.x * scale - (marker.cities ? size * 46 : 0);
+		taken.push([center - size * 28, marker.y * scale - size * 46, center + size * 28, marker.y * scale + size * 4]);
+	}
+	return cities.map(({ place, x, y }, index) => {
+		const breadth = pen.measureText(place).width;
+		const tall = townType * (index === 0 ? 1.75 : 1);
+		const spots = [
+			{ dx: 16, dy: 2, align: 'left' },
+			{ dx: -8, dy: 2, align: 'right' },
+			{ dx: 4, dy: 20, align: 'left' },
+			{ dx: 0, dy: -22, align: 'left' },
+			{ dx: 0, dy: 22, align: 'right' },
+			{ dx: 0, dy: -22, align: 'right' },
+		] as const;
+		const frames = spots.map(({ dx, dy, align }): [number, number, number, number] => {
+			const start = x * scale + dx - (align === 'right' ? breadth : 0);
+			const base = y * scale + dy;
+			return [start, base - townType * 0.8, start + breadth, base - townType * 0.8 + tall];
+		});
+		const clashes = frames.map(([left, top, right, bottom]) =>
+			taken.reduce((sum, box) => sum + Math.max(0, Math.min(right, box[2]) - Math.max(left, box[0])) * Math.max(0, Math.min(bottom, box[3]) - Math.max(top, box[1])), 0),
+		);
+		const best = clashes.indexOf(Math.min(...clashes));
+		taken.push(frames[best]);
+		return { place, x, y, ...spots[best] };
+	});
+}
+
+function survey(cities: Point[], aspect: number, far: number, cardTop: number): ZoomView {
+	const legendFoot = 140;
+	const gap = (cardTop - legendFoot) / height;
+	const middle = (cardTop + legendFoot) / 2 / height;
+	const xs = cities.map(({ x }) => x);
+	const ys = cities.map(({ y }) => y);
+	const roomy = width > 720;
+	const broad = Math.max(...xs) - Math.min(...xs);
+	const deep = Math.max(...ys) - Math.min(...ys);
+	const wide = cities.length === 1 ? far * 0.6 : Math.max(width / closestScale, Math.min(far, Math.max(broad / 0.3, (deep * aspect) / (roomy ? 0.6 : gap * 0.6))));
+	return [
+		(Math.max(...xs) + Math.min(...xs)) / 2 - wide * (roomy ? 0.16 : -0.12),
+		(Math.max(...ys) + Math.min(...ys)) / 2 + (wide / aspect) * (roomy ? -0.05 : 0.48 - middle),
+		wide,
+	];
+}
 
 function measure() {
 	width = innerWidth;
 	height = innerHeight;
 	ratio = Math.min(devicePixelRatio, 1.5);
+	townType = width > 720 ? 20 : 16;
 	canvas.width = width * ratio;
 	canvas.height = height * ratio;
 
@@ -154,7 +215,8 @@ function measure() {
 	const far = Math.max(620, Math.min(1300, width * 0.9));
 	views = [
 		whole,
-		...atlas.anchors.map(({ kind, x, y }): ZoomView => {
+		...atlas.anchors.map(({ kind, x, y, cities }, index): ZoomView => {
+			if (cities) return survey(cities, aspect, far, find<HTMLElement>(`.note:has([data-port="${index}"])`).offsetTop);
 			const wide = kind === 'stop' ? close : far;
 			const shift = kind === 'stop' ? 0 : width > 720 ? wide * -0.14 : 0;
 			const drop = kind === 'stop' || width > 720 ? 0 : (wide / aspect) * 0.16;
@@ -162,6 +224,7 @@ function measure() {
 		}),
 		whole,
 	];
+	nameplates = atlas.anchors.map((anchor, index) => nameTowns(anchor, views[index + 1]));
 	flights = views.slice(1).map((to, index) => interpolateZoom(views[index], to));
 	holds = scenes.flatMap((scene) => {
 		const start = scene.offsetTop;
@@ -270,6 +333,26 @@ function plane({ x, y }: Point, size: number, angle: number) {
 	}
 	pen.lineWidth = 0.6;
 	pen.stroke(lines);
+	pen.restore();
+}
+
+const pennant = { cloth: new Path2D('M0.5 -19Q6 -22 10 -19Q13 -17 17 -18L13 -14.5L16.5 -11Q12 -9.5 9 -11.5Q5 -13.5 0.5 -11Z'), lines: new Path2D('M0 0L0 -20.5M3 -17.5L3 -14M5 -18L5 -14M7 -18L7 -14.5M-3 0.5L3 0.5M-1.8 1.8L1.8 1.8') };
+
+function flag({ x, y }: Point, size: number) {
+	pen.save();
+	pen.translate(x, y);
+	pen.scale(size, size);
+	pen.strokeStyle = shore;
+	pen.lineWidth = 3.5;
+	pen.stroke(pennant.cloth);
+	pen.stroke(pennant.lines);
+	pen.strokeStyle = ink;
+	pen.fillStyle = shore;
+	pen.lineWidth = 1.1;
+	pen.fill(pennant.cloth);
+	pen.stroke(pennant.cloth);
+	pen.lineWidth = 0.9;
+	pen.stroke(pennant.lines);
 	pen.restore();
 }
 
@@ -411,7 +494,8 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 	});
 	pen.setLineDash([]);
 
-	const here = atlas.anchors[Math.round(sailed)].place;
+	const arrived = Math.round(sailed);
+	const here = atlas.anchors[arrived].place;
 	const overview = viewWidth > views[0][2] * 0.75;
 	for (const marker of markers) {
 		const visited = sailed >= marker.index - 0.02;
@@ -424,10 +508,11 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 		const drawing = drawings.get(marker.place);
 		if (!drawing) continue;
 		pen.globalAlpha = visited ? 1 : 0.5;
-		pen.drawImage(drawing, marker.x - plate.left * size, marker.y - plate.top * size, plate.width * size, plate.height * size);
+		const aside = marker.cities ? size * 46 : 0;
+		pen.drawImage(drawing, marker.x - aside - plate.left * size, marker.y - plate.top * size, plate.width * size, plate.height * size);
 		pen.globalAlpha = 1;
 		const labelled = isStop ? !overview || width > 720 : !overview && marker.place === here;
-		if (!labelled) continue;
+		if (!labelled || marker.cities) continue;
 		const side = marker.label === 'left' ? -1 : 1;
 		const type = unit * (isStop ? 19 : 22);
 		pen.font = `${type}px "IM Fell English"`;
@@ -445,6 +530,25 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 		pen.font = `${type * 0.75}px "IM Fell English"`;
 		pen.strokeText(marker.country, start, marker.y + unit * 24 + type * 0.85);
 		pen.fillText(marker.country, start, marker.y + unit * 24 + type * 0.85);
+	}
+
+	for (const town of overview && width <= 720 ? [] : flags) {
+		if (sailed < town.index - 0.02) continue;
+		if (town.x < left || town.x > right || town.y < top || town.y > bottom + unit * 30) continue;
+		flag(town, unit * (overview ? 0.6 : width > 720 ? 1 : 0.8));
+	}
+	for (const [index, { place, x, y, dx, dy, align }] of (overview ? [] : nameplates[arrived]).entries()) {
+		pen.textAlign = align;
+		pen.strokeStyle = shore;
+		pen.fillStyle = ink;
+		pen.lineWidth = unit * 5;
+		pen.font = `${unit * townType}px "IM Fell English"`;
+		pen.strokeText(place, x + unit * dx, y + unit * dy);
+		pen.fillText(place, x + unit * dx, y + unit * dy);
+		if (index > 0) continue;
+		pen.font = `${unit * townType * 0.75}px "IM Fell English"`;
+		pen.strokeText(here, x + unit * dx, y + unit * (dy + townType * 0.85));
+		pen.fillText(here, x + unit * dx, y + unit * (dy + townType * 0.85));
 	}
 
 	const leg = sailed - Math.floor(sailed);
@@ -537,5 +641,5 @@ addEventListener('scroll', request, { passive: true });
 addEventListener('resize', reset);
 calm.addEventListener('change', request);
 reset();
-document.fonts.load('20px "IM Fell English"').then(request);
+document.fonts.load('20px "IM Fell English"').then(reset);
 document.fonts.load('italic 20px "IM Fell English"').then(request);

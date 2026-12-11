@@ -9,7 +9,8 @@ interface Props {
 
 const { voyage, firstAnchor } = Astro.props;
 const isTold = voyage.ports.some((port) => port.story);
-const pace = isTold ? 110 : 50;
+const isPassing = voyage.ports.some((port) => port.cities);
+const pace = isTold ? 110 : 60;
 ---
 
 <section
@@ -19,7 +20,7 @@ const pace = isTold ? 110 : 50;
 	style={`--route: ${pursuits[voyage.pursuit].color}; height: ${100 + voyage.ports.length * pace}vh`}
 >
 	<div class="frame">
-		<div class:list={['note', { told: isTold }]}>
+		<div class:list={['note', { told: isTold || isPassing }]}>
 			<h2>{voyage.place}</h2>
 			<p class="when">{voyage.when}</p>
 			{voyage.story.map((line) => <p>{line}</p>)}
@@ -34,6 +35,11 @@ const pace = isTold ? 110 : 50;
 									</h3>
 									<p class="country">{port.country}</p>
 									<p>{port.story}</p>
+								</>
+							) : port.cities ? (
+								<>
+									<h3>{port.cities.map((city) => city.place).join(', ')}</h3>
+									<p class="country">{port.place}</p>
 								</>
 							) : (
 								port.place
@@ -134,6 +140,9 @@ const pace = isTold ? 110 : 50;
 		}
 		ol {
 			font-size: 1rem;
+		}
+		h3 {
+			font-size: 1.25rem;
 		}
 	}
 </style>

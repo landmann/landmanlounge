@@ -15,6 +15,11 @@ export interface Stop {
 	photo: { subject: string; author: string; license: string; source: string };
 }
 
+export interface City {
+	place: string;
+	coordinates: [longitude: number, latitude: number];
+}
+
 export interface Port {
 	place: string;
 	when?: string;
@@ -22,6 +27,7 @@ export interface Port {
 	territory?: string;
 	country?: string;
 	coordinates: [longitude: number, latitude: number];
+	cities?: City[];
 }
 
 export interface Voyage {
@@ -33,6 +39,9 @@ export interface Voyage {
 	story: string[];
 	ports: Port[];
 }
+
+const city = (place: string, longitude: number, latitude: number): City => ({ place, coordinates: [longitude, latitude] });
+const visit = (place: string, ...cities: [City, ...City[]]): Port => ({ place, coordinates: cities[0].coordinates, cities });
 
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
@@ -189,24 +198,34 @@ export const journey: (Stop | Voyage)[] = [
 			'Built while digital nomading. A lot of work, and a whole lot of fun!',
 		],
 		ports: [
-			{ place: 'Mexico', coordinates: [-99.1, 19.4] },
-			{ place: 'Spain', coordinates: [-3.7, 40.4] },
-			{ place: 'France', coordinates: [2.3, 47.5] },
-			{ place: 'Sweden', coordinates: [16.5, 59.3] },
-			{ place: 'Denmark', coordinates: [10.5, 56] },
-			{ place: 'Switzerland', coordinates: [8.2, 46.8] },
-			{ place: 'Turkey', coordinates: [31, 39.5] },
-			{ place: 'Greece', coordinates: [23.7, 38] },
-			{ place: 'Romania', coordinates: [25.5, 45.5] },
-			{ place: 'Portugal', coordinates: [-8.6, 39.5] },
-			{ place: 'South Africa', coordinates: [22, -32] },
-			{ place: 'Nigeria', coordinates: [5.5, 8] },
-			{ place: 'Italy', coordinates: [12.5, 42.5] },
-			{ place: 'United Kingdom', coordinates: [-1.5, 52.5] },
-			{ place: 'Brazil', coordinates: [-46, -18] },
-			{ place: 'Argentina', coordinates: [-60, -34.6] },
-			{ place: 'India', coordinates: [77.2, 22] },
-			{ place: 'Canada', coordinates: [-79.4, 45] },
+			visit('Mexico', city('Mexico City', -99.13, 19.43)),
+			visit('Spain', city('Madrid', -3.7, 40.42), city('Barcelona', 2.17, 41.39)),
+			visit('France', city('Paris', 2.35, 48.86)),
+			visit('Sweden', city('Stockholm', 18.07, 59.33)),
+			visit('Denmark', city('Copenhagen', 12.57, 55.68)),
+			visit('Switzerland', city('Interlaken', 7.86, 46.69)),
+			visit('Turkey', city('Istanbul', 28.98, 41.01), city('Cappadocia', 34.83, 38.64)),
+			visit('Greece', city('Athens', 23.73, 37.98), city('Eretria', 23.79, 38.39)),
+			visit('Romania', city('Bucharest', 26.1, 44.43), city('Bran', 25.37, 45.52)),
+			visit('Portugal', city('Lisbon', -9.14, 38.72), city('Cascais', -9.42, 38.7)),
+			visit('South Africa', city('Cape Town', 18.42, -33.92)),
+			visit('Nigeria', city('Lagos', 3.38, 6.52)),
+			visit('Italy', city('Rome', 12.5, 41.9)),
+			visit('United Kingdom', city('London', -0.13, 51.51), city('Warwick', -1.59, 52.28)),
+			visit(
+				'Brazil',
+				city('Rio de Janeiro', -43.17, -22.91),
+				city('São Paulo', -46.63, -23.55),
+				city('Florianópolis', -48.55, -27.6),
+			),
+			visit('Argentina', city('Buenos Aires', -58.38, -34.6)),
+			visit(
+				'India',
+				city('Mumbai', 72.88, 19.08),
+				city('Jaipur', 75.79, 26.91),
+				city('Goa', 73.83, 15.49),
+			),
+			visit('Canada', city('Toronto', -79.38, 43.65)),
 		],
 	},
 	{
@@ -240,15 +259,43 @@ export const journey: (Stop | Voyage)[] = [
 		story: [
 		],
 		ports: [
-			{ place: 'Morocco', coordinates: [-7, 32] },
-			{ place: 'India', coordinates: [77.2, 22] },
-			{ place: 'Portugal', coordinates: [-8.6, 39.5] },
-			{ place: 'United Kingdom', coordinates: [-1.5, 52.5] },
-			{ place: 'Mexico', coordinates: [-99.1, 19.4] },
-			{ place: 'Spain', coordinates: [-3.7, 40.4] },
-			{ place: 'Indonesia', coordinates: [112, -7.5] },
-			{ place: 'UAE', territory: 'United Arab Emirates', coordinates: [54.8, 24.5] },
-			{ place: 'Thailand', coordinates: [100.6, 14.5] },
+			visit(
+				'Morocco',
+				city('Marrakesh', -7.99, 31.63),
+				city('Essaouira', -9.77, 31.51),
+				city('Casablanca', -7.59, 33.57),
+				city('Rabat', -6.84, 34.02),
+				city('Fes', -5, 34.03),
+			),
+			visit(
+				'India',
+				city('Delhi', 77.21, 28.61),
+				city('Rudrapur', 79.4, 28.98),
+				city('Mumbai', 72.88, 19.08),
+				city('Indore', 75.86, 22.72),
+				city('Pune', 73.86, 18.52),
+				city('Vadodara', 73.18, 22.31),
+				city('Surat', 72.83, 21.17),
+				city('Hyderabad', 78.49, 17.39),
+				city('Chennai', 80.27, 13.08),
+			),
+			visit('Portugal', city('Lisbon', -9.14, 38.72), city('Cascais', -9.42, 38.7)),
+			visit('United Kingdom', city('London', -0.13, 51.51)),
+			visit('Mexico', city('Mexico City', -99.13, 19.43), city('Puerto Vallarta', -105.23, 20.65)),
+			visit(
+				'Spain',
+				city('Barcelona', 2.17, 41.39),
+				city('La Bisbal d’Empordà', 3.04, 41.96),
+				city('Peñíscola', 0.41, 40.36),
+				city('Valencia', -0.38, 39.47),
+				city('Palma', 2.65, 39.57),
+				city('Alcúdia', 3.12, 39.85),
+				city('Ciutadella', 3.84, 40),
+				city('Maó', 4.26, 39.89),
+			),
+			visit('Indonesia', city('Canggu', 115.13, -8.65), city('Nusa Penida', 115.54, -8.73)),
+			{ ...visit('UAE', city('Dubai', 55.27, 25.2)), territory: 'United Arab Emirates' },
+			visit('Thailand', city('Bangkok', 100.52, 13.75)),
 		],
 	},
 	{
