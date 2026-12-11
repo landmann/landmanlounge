@@ -6,6 +6,7 @@ export interface Stop {
 	pursuit: Pursuit;
 	place: string;
 	when: string;
+	territory: string;
 	coordinates: [longitude: number, latitude: number];
 	story: string[];
 	panel: 'left' | 'right';
@@ -17,6 +18,7 @@ export interface Port {
 	place: string;
 	when?: string;
 	story?: string;
+	territory?: string;
 	coordinates: [longitude: number, latitude: number];
 }
 
@@ -38,6 +40,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'lima',
 		pursuit: 'education',
 		place: 'Lima',
+		territory: 'Peru',
 		when: 'Peru',
 		coordinates: [-77.04, -12.05],
 		story: [
@@ -57,6 +60,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'colorado',
 		pursuit: 'education',
 		place: 'Colorado',
+		territory: 'Colorado',
 		when: 'Age 13',
 		coordinates: [-104.97, 39.54],
 		story: [
@@ -76,6 +80,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'cambridge',
 		pursuit: 'education',
 		place: 'Cambridge',
+		territory: 'Massachusetts',
 		when: '2011 to 2018',
 		coordinates: [-71.09, 42.36],
 		story: [
@@ -100,36 +105,42 @@ export const journey: (Stop | Voyage)[] = [
 		ports: [
 			{
 				place: 'Uttarakhand',
+				territory: 'India',
 				when: '2012',
 				story: 'Spent one of the best three months of my life living in a remote village eight hours away by car from a train station four hours away from Delhi. Went vegetarian for three months (first non-veg meal was at a sacrificial lamb ritual) and learnt some basic Hindi along the way.',
 				coordinates: [79.6, 29.8],
 			},
 			{
 				place: 'Lusaka',
+				territory: 'Zambia',
 				when: '2013',
 				story: 'Built a sustainable and portable spirulina farm for a local health community in the Linda compound, outside Lusaka.',
 				coordinates: [28.28, -15.41],
 			},
 			{
 				place: 'Karmiel',
+				territory: 'Israel',
 				when: '2013',
 				story: 'Most stem cells have a magical property where you can nag them to death by pulling and pushing them around, and they might decide to become a specific type of muscle cell. This process is called mechanotransduction, and it’s what I researched in the holy land.',
 				coordinates: [35.3, 32.92],
 			},
 			{
 				place: 'Tokyo',
+				territory: 'Japan',
 				when: '2017',
 				story: 'Spent three wonderful months in the other holy land, where I did some AI research for trading equity volatility.',
 				coordinates: [139.69, 35.68],
 			},
 			{
 				place: 'Cupertino',
+				territory: 'California',
 				when: '2018',
 				story: 'Developed an NLP component for a specific part of the Siri pipeline (no, not the one that says “I’m sorry, I didn’t catch that”).',
 				coordinates: [-122.03, 37.32],
 			},
 			{
 				place: 'Guangzhou',
+				territory: 'China',
 				when: '2018',
 				story: 'Moving bits around at WeRide.ai.',
 				coordinates: [113.26, 23.13],
@@ -141,6 +152,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'hong-kong',
 		pursuit: 'work',
 		place: 'Hong Kong',
+		territory: 'Hong Kong',
 		when: '2018 to 2022',
 		coordinates: [114.17, 22.3],
 		story: [
@@ -191,6 +203,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'san-francisco',
 		pursuit: 'work',
 		place: 'San Francisco',
+		territory: 'California',
 		label: 'left',
 		when: '2024',
 		coordinates: [-122.42, 37.77],
@@ -222,7 +235,7 @@ export const journey: (Stop | Voyage)[] = [
 			{ place: 'Mexico', coordinates: [-99.1, 19.4] },
 			{ place: 'Spain', coordinates: [-3.7, 40.4] },
 			{ place: 'Indonesia', coordinates: [112, -7.5] },
-			{ place: 'UAE', coordinates: [54.8, 24.5] },
+			{ place: 'UAE', territory: 'United Arab Emirates', coordinates: [54.8, 24.5] },
 			{ place: 'Thailand', coordinates: [100.6, 14.5] },
 		],
 	},
@@ -231,6 +244,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'bengaluru',
 		pursuit: 'work',
 		place: 'Bengaluru',
+		territory: 'India',
 		when: 'Today',
 		coordinates: [77.59, 12.97],
 		story: [],

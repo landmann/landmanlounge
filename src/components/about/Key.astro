@@ -1,17 +1,21 @@
 ---
 import { pursuits } from '../../lib/pursuits';
+
+const patch = 'M4 14L8 7L15 8L20 3L29 5L34 2L42 6L50 4L58 9L61 16L57 20L59 26L51 30L44 27L39 32L30 29L22 31L17 27L9 28L6 22L2 20Z';
 ---
 
 <ul class="key" aria-label="Map key">
 	{
-		Object.entries(pursuits).map(([id, { name, color, dash, drawing }]) => (
+		Object.entries(pursuits).map(([id, { name, color, dash }]) => (
 			<li data-pursuit={id} style={`color: ${color}`}>
-				<svg class="drawing" viewBox="-34 -49 68 55" width="68" height="55" fill="none" stroke="#3b2a1a" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-					<path d={drawing.body} fill="#faf5e6" />
-					<path d={drawing.wash} fill="#faf5e6" stroke="none" />
-					<path d={drawing.wash} fill={color} fill-opacity="0.62" />
-					<path d={drawing.lines} stroke-width="0.9" />
-					<path d={drawing.hatching} stroke-width="0.45" />
+				<svg class="patch" viewBox="0 0 64 34" width="64" height="34" aria-hidden="true">
+					<clipPath id={`patch-${id}`}>
+						<path d={patch} />
+					</clipPath>
+					<g clip-path={`url(#patch-${id})`} stroke={color} fill={color}>
+						<path d={patch} fill-opacity="0.24" stroke-opacity="0.4" stroke-width="9" />
+					</g>
+					<path d={patch} fill="none" stroke="#3b2a1a" stroke-width="1.2" stroke-linejoin="round" />
 				</svg>
 				<svg class="line" viewBox="0 0 48 6" width="48" height="6" aria-hidden="true">
 					<path d="M2 3 H46" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray={dash.join(' ') || undefined} />
@@ -65,9 +69,9 @@ import { pursuits } from '../../lib/pursuits';
 		li {
 			gap: 0.1rem;
 		}
-		.drawing {
+		.patch {
 			width: 46px;
-			height: 37px;
+			height: 25px;
 		}
 	}
 </style>

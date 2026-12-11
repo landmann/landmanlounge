@@ -1,6 +1,7 @@
 import { interpolateZoom, type ZoomView } from 'd3-interpolate';
 import type { Atlas } from '../lib/atlas';
-import { pursuits, type Drawing, type Pursuit } from '../lib/pursuits';
+import type { Landmark } from '../lib/landmarks';
+import { pursuits } from '../lib/pursuits';
 
 type Point = { x: number; y: number };
 
@@ -30,18 +31,39 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const land = atlas.land.map(({ path, box }) => ({ path: new Path2D(path), box }));
 const graticule = new Path2D(atlas.graticule);
 const outline = new Path2D(atlas.outline);
-const etch = ({ body, wash, lines, hatching }: Drawing) => ({
-	body: new Path2D(body),
-	wash: new Path2D(wash),
-	lines: new Path2D(lines),
-	hatching: new Path2D(hatching),
-});
-const drawings: Record<Pursuit, ReturnType<typeof etch>> = {
-	education: etch(pursuits.education.drawing),
-	internship: etch(pursuits.internship.drawing),
-	work: etch(pursuits.work.drawing),
-	nomad: etch(pursuits.nomad.drawing),
-};
+const washDetail = 1.5;
+const washMargin = 2;
+const plate = { left: 38, top: 60, width: 76, height: 68, detail: 3 };
+
+function engrave({ shapes, lines, hatching }: Landmark) {
+	const sheet = document.createElement('canvas');
+	sheet.width = plate.width * plate.detail;
+	sheet.height = plate.height * plate.detail;
+	const nib = sheet.getContext('2d');
+	if (!nib) throw new Error('Canvas is unavailable');
+	const outlines = shapes.map((shape) => new Path2D(shape));
+	nib.scale(plate.detail, plate.detail);
+	nib.translate(plate.left, plate.top);
+	nib.lineJoin = 'round';
+	nib.lineCap = 'round';
+	nib.fillStyle = shore;
+	nib.strokeStyle = shore;
+	nib.lineWidth = 4;
+	for (const outline of outlines) nib.stroke(outline);
+	nib.strokeStyle = ink;
+	nib.lineWidth = 1;
+	for (const outline of outlines) {
+		nib.fill(outline);
+		nib.stroke(outline);
+	}
+	nib.lineWidth = 0.75;
+	nib.stroke(new Path2D(lines));
+	nib.lineWidth = 0.4;
+	nib.stroke(new Path2D(hatching));
+	return sheet;
+}
+
+const drawings = new Map(Object.entries(atlas.drawings).map(([place, landmark]) => [place, engrave(landmark)]));
 
 const legs = atlas.anchors.slice(1).map((to, index) => {
 	const from = atlas.anchors[index];
@@ -285,6 +307,38 @@ function compass(x: number, y: number, size: number) {
 	pen.restore();
 }
 
+function paint(path: Path2D, [left, top, right, bottom]: [number, number, number, number], color: string) {
+	const sheet = document.createElement('canvas');
+	sheet.width = Math.max(1, (right - left + washMargin * 2) * washDetail);
+	sheet.height = Math.max(1, (bottom - top + washMargin * 2) * washDetail);
+	const wet = sheet.getContext('2d');
+	if (!wet) throw new Error('Canvas is unavailable');
+	wet.scale(washDetail, washDetail);
+	wet.translate(washMargin - left, washMargin - top);
+	wet.clip(path);
+	wet.lineJoin = 'round';
+	wet.globalAlpha = 0.24;
+	wet.fillStyle = color;
+	wet.fill(path);
+	wet.globalAlpha = 0.4;
+	wet.strokeStyle = color;
+	wet.lineWidth = 9;
+	wet.stroke(path);
+	return sheet;
+}
+
+const washes = atlas.washes.map(({ path, box, tints }) => {
+	const outline = new Path2D(path);
+	const sheets = new Map([...new Set(tints.map(({ pursuit }) => pursuit))].map((pursuit) => [pursuit, paint(outline, box, pursuits[pursuit].color)]));
+	return {
+		box,
+		tints: tints.flatMap(({ anchor, pursuit }) => {
+			const sheet = sheets.get(pursuit);
+			return sheet ? [{ anchor, sheet }] : [];
+		}),
+	};
+});
+
 function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 	const scale = width / viewWidth;
 	const unit = 1 / scale;
@@ -317,10 +371,25 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 	pen.fillStyle = shore;
 	pen.strokeStyle = ink;
 	pen.lineWidth = unit * 1.3;
-	for (const { path } of seen) {
-		pen.fill(path);
-		pen.stroke(path);
+	for (const { path } of seen) pen.fill(path);
+	for (const { box, tints } of washes) {
+		if (box[2] < left || box[0] > right || box[3] < top || box[1] > bottom) continue;
+		const latest = tints.findLastIndex(({ anchor }) => sailed >= anchor - 0.4);
+		if (latest < 0) continue;
+		const strength = clamp((sailed - tints[latest].anchor + 0.4) / 0.38);
+		const size = [box[2] - box[0] + washMargin * 2, box[3] - box[1] + washMargin * 2] as const;
+		const corner = [box[0] - washMargin, box[1] - washMargin] as const;
+		if (latest > 0 && strength < 1) {
+			pen.globalAlpha = 1 - strength;
+			pen.drawImage(tints[latest - 1].sheet, ...corner, ...size);
+		}
+		pen.globalAlpha = strength;
+		pen.drawImage(tints[latest].sheet, ...corner, ...size);
+		pen.globalAlpha = 1;
 	}
+	pen.strokeStyle = ink;
+	pen.lineWidth = unit * 1.3;
+	for (const { path } of seen) pen.stroke(path);
 
 	pen.fillStyle = 'rgba(59, 42, 26, 0.42)';
 	pen.textAlign = 'center';
@@ -352,35 +421,11 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 		if (!visited && !(isStop && overview)) continue;
 		const small = width > 720 ? 1 : 0.55;
 		const size = unit * (overview ? small * (isStop ? 0.85 : 0.5) : isStop ? 1.3 : 1.1);
-		const { body, wash, lines, hatching } = drawings[marker.pursuit];
-		pen.save();
-		pen.translate(marker.x, marker.y);
-		pen.scale(size, size);
-		pen.fillStyle = shore;
-		for (const solid of [body, wash]) {
-			pen.fill(solid);
-			pen.strokeStyle = shore;
-			pen.lineWidth = 4;
-			pen.stroke(solid);
-		}
-		for (const solid of [body, wash]) {
-			pen.fillStyle = shore;
-			pen.fill(solid);
-			if (solid === wash && visited) {
-				pen.globalAlpha = 0.62;
-				pen.fillStyle = pursuits[marker.pursuit].color;
-				pen.fill(solid);
-				pen.globalAlpha = 1;
-			}
-			pen.strokeStyle = visited ? ink : 'rgba(59, 42, 26, 0.5)';
-			pen.lineWidth = 1.1;
-			pen.stroke(solid);
-		}
-		pen.lineWidth = 0.9;
-		pen.stroke(lines);
-		pen.lineWidth = 0.45;
-		pen.stroke(hatching);
-		pen.restore();
+		const drawing = drawings.get(marker.place);
+		if (!drawing) continue;
+		pen.globalAlpha = visited ? 1 : 0.5;
+		pen.drawImage(drawing, marker.x - plate.left * size, marker.y - plate.top * size, plate.width * size, plate.height * size);
+		pen.globalAlpha = 1;
 		const labelled = isStop ? !overview || width > 720 : !overview && marker.place === here;
 		if (!labelled) continue;
 		const side = marker.label === 'left' ? -1 : 1;
