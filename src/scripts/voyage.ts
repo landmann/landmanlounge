@@ -63,6 +63,40 @@ const legs = atlas.anchors.slice(1).map((to, index) => {
 	return points;
 });
 
+const shoreline = 14;
+const shortestSail = 60;
+
+function isAshore({ x, y }: Point) {
+	pen.lineWidth = shoreline;
+	return land.some(
+		({ path, box }) =>
+			x > box[0] - shoreline &&
+			x < box[2] + shoreline &&
+			y > box[1] - shoreline &&
+			y < box[3] + shoreline &&
+			(pen.isPointInPath(path, x, y) || pen.isPointInStroke(path, x, y)),
+	);
+}
+
+const ashore = legs.map((points) => {
+	const dry = points.map(isAshore);
+	let start = 0;
+	while (start < points.length) {
+		let end = start;
+		while (end + 1 < points.length && dry[end + 1] === dry[start]) end++;
+		const crossing = Math.hypot(points[end].x - points[start].x, points[end].y - points[start].y);
+		if (!dry[start] && crossing < shortestSail) dry.fill(true, start, end + 1);
+		start = end + 1;
+	}
+	return dry;
+});
+
+const longHaul = 450;
+const flown = legs.map((points) => {
+	const end = points[points.length - 1];
+	return Math.hypot(end.x - points[0].x, end.y - points[0].y) > longHaul;
+});
+
 const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
 const places = scenes.filter((scene) => scene.dataset.scene === 'place');
 const ports = [...document.querySelectorAll<HTMLElement>('[data-port]')];
@@ -136,10 +170,10 @@ function trace(points: Point[], progress: number) {
 	return tip;
 }
 
-function ship({ x, y }: Point, size: number) {
+function ship({ x, y }: Point, size: number, heading: number) {
 	pen.save();
 	pen.translate(x, y);
-	pen.scale(size, size);
+	pen.scale(size * heading, size);
 	pen.lineWidth = 1.1;
 	pen.strokeStyle = ink;
 	pen.fillStyle = shore;
@@ -156,6 +190,64 @@ function ship({ x, y }: Point, size: number) {
 	}
 	pen.fillStyle = route;
 	pen.fill(new Path2D('M0 -20 L7 -18 L0 -15Z'));
+	pen.restore();
+}
+
+const wheel = (x: number, radius: number) =>
+	`M${x - radius} ${-radius}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0Z`;
+const locomotive = {
+	tinted: new Path2D('M-13 -18L0 -18L0 -20.5L-13 -20.5ZM-34 -15L-15 -15L-15 -4L-34 -4ZM10.5 -12L9 -20L16 -20L14.5 -12Z'),
+	plain: new Path2D('M-11 -18L-2 -18L-2 -4L-11 -4ZM-2 -12.5L14 -12.5Q17 -12.5 17 -8.5L17 -4L-2 -4ZM2 -12.5Q5 -18 8 -12.5ZM17 -4.5L23 0L15 0ZM-36 -15L-13.5 -15L-15 -17.5L-34.5 -17.5Z'),
+	wheels: new Path2D([wheel(-6.5, 4), wheel(3, 4), wheel(12, 2.6), wheel(-29.5, 2.8), wheel(-19.5, 2.8)].join('')),
+	lines: new Path2D('M-15 -5L-11 -5M-6.5 -4L3 -4M-31 -12.5L-28 -12.5L-28 -8.5L-31 -8.5ZM-26 -12.5L-23 -12.5L-23 -8.5L-26 -8.5ZM-21 -12.5L-18 -12.5L-18 -8.5L-21 -8.5ZM-9 -16L-4.5 -16L-4.5 -11.5L-9 -11.5ZM0 -9.5L16 -9.5M0 -8L16 -8M0 -6.5L16 -6.5M12.5 -22Q11 -27 6 -25Q4 -30 -2 -27Q-5 -32 -11 -28.5Q-16 -32 -20 -28.5M9 -24.5Q5 -22.5 1 -24.5Q-4 -22.5 -8 -25.5'),
+};
+
+function train({ x, y }: Point, size: number, heading: number) {
+	pen.save();
+	pen.translate(x, y);
+	pen.scale(size * heading, size);
+	const { tinted, plain, wheels, lines } = locomotive;
+	for (const part of [tinted, plain, wheels]) {
+		pen.strokeStyle = shore;
+		pen.lineWidth = 4;
+		pen.stroke(part);
+	}
+	pen.strokeStyle = ink;
+	pen.lineWidth = 1;
+	for (const part of [plain, tinted, wheels]) {
+		pen.fillStyle = part === tinted ? route : shore;
+		pen.fill(part);
+		pen.stroke(part);
+	}
+	pen.lineWidth = 0.6;
+	pen.stroke(lines);
+	pen.restore();
+}
+
+const aircraft = {
+	wings: new Path2D('M9 -2L9.5 -22Q6.5 -25 3 -22L0 -2ZM9 2L9.5 22Q6.5 25 3 22L0 2ZM-13 -1.5L-12.5 -9Q-15 -10.5 -17.5 -9L-18 -1.5ZM-13 1.5L-12.5 9Q-15 10.5 -17.5 9L-18 1.5Z'),
+	body: new Path2D('M20 0Q18 -3.8 9 -3.4L-17 -1.4L-20 0L-17 1.4L9 3.4Q18 3.8 20 0Z'),
+	lines: new Path2D('M21 -7Q22.5 -3.5 21 0Q22.5 3.5 21 7M20 0L21 0M1.6 -10L9.2 -10M2.2 -14L9.3 -14M2.7 -18L9.4 -18M1.6 10L9.2 10M2.2 14L9.3 14M2.7 18L9.4 18M1 -6L9 -6M1 6L9 6M5 -2Q8 -2 8 0Q8 2 5 2Q3 0 5 -2ZM-20 0L-13 0M14 -3L14 3M11.5 -3.3L11.5 3.3'),
+};
+
+function plane({ x, y }: Point, size: number, angle: number) {
+	pen.save();
+	pen.translate(x, y);
+	pen.rotate(angle);
+	pen.scale(size, size);
+	const { wings, body, lines } = aircraft;
+	pen.strokeStyle = shore;
+	pen.lineWidth = 4;
+	for (const part of [wings, body]) pen.stroke(part);
+	pen.strokeStyle = ink;
+	pen.lineWidth = 1;
+	for (const part of [wings, body]) {
+		pen.fillStyle = part === wings ? route : shore;
+		pen.fill(part);
+		pen.stroke(part);
+	}
+	pen.lineWidth = 0.6;
+	pen.stroke(lines);
 	pen.restore();
 }
 
@@ -258,7 +350,8 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 		const reach = unit * 150;
 		if (marker.x < left - reach || marker.x > right + reach || marker.y < top - reach || marker.y > bottom + reach) continue;
 		if (!visited && !(isStop && overview)) continue;
-		const size = unit * (overview ? (isStop ? 0.85 : 0.5) : isStop ? 1.3 : 1.1);
+		const small = width > 720 ? 1 : 0.55;
+		const size = unit * (overview ? small * (isStop ? 0.85 : 0.5) : isStop ? 1.3 : 1.1);
 		const { body, wash, lines, hatching } = drawings[marker.pursuit];
 		pen.save();
 		pen.translate(marker.x, marker.y);
@@ -305,7 +398,16 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 	}
 
 	const leg = sailed - Math.floor(sailed);
-	if (leg > 0.02 && leg < 0.98) ship({ x: tip.x, y: tip.y - unit * 14 }, unit * 1.5);
+	if (leg > 0.02 && leg < 0.98) {
+		const points = legs[Math.floor(sailed)];
+		const step = Math.min(points.length - 2, Math.floor(leg * (points.length - 1)));
+		const heading = points[step + 1].x < points[step].x ? -1 : 1;
+		const behind = points[Math.max(0, step - 8)];
+		const ahead = points[Math.min(points.length - 1, step + 8)];
+		if (flown[Math.floor(sailed)]) plane(tip, unit * 1.3, Math.atan2(ahead.y - behind.y, ahead.x - behind.x));
+		else if (ashore[Math.floor(sailed)][step] || ashore[Math.floor(sailed)][step + 1]) train(tip, unit * 1.2, heading);
+		else ship({ x: tip.x, y: tip.y - unit * 14 }, unit * 1.5, heading);
+	}
 
 	pen.setTransform(ratio, 0, 0, ratio, 0, 0);
 	const rose = Math.min(54, width * 0.09);

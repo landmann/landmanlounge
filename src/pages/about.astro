@@ -23,7 +23,7 @@ const chapters = journey.map((chapter) => {
 	<head>
 		<BaseHead
 			title="About Nathan Landman"
-			description="From Lima to Bengaluru, by way of Colorado, Cambridge, Hong Kong and San Francisco."
+			description="My life has been a windy road led by both my curiosity and strong external forces."
 		/>
 	</head>
 	<body class="about">
@@ -32,8 +32,8 @@ const chapters = journey.map((chapter) => {
 		<Key />
 		<main>
 			<section class="opening" data-scene="open">
-				<h1>From Lima to Bengaluru, the long way round</h1>
-				<p>Scroll to set sail.</p>
+				<h1>My life has been a windy road led by both my curiosity and strong external forces</h1>
+				<p>Scroll</p>
 			</section>
 			{
 				chapters.map(({ chapter, firstAnchor }) =>
@@ -46,10 +46,11 @@ const chapters = journey.map((chapter) => {
 			}
 			<section class="ending" data-scene="end">
 				<div class="farewell">
-					<h2>And so on</h2>
+					<h2>So here we are!</h2>
+					<p>If you'd like to get in touch with me, feel free to drop me a line. Would be happy to hear from you anytime.</p>
 					<p>
 						<a href="/essays">Read my writing</a>, <a href="https://book.landmanlounge.com">book a chat</a> or{' '}
-						<a href="mailto:nlandmanc@gmail.com">send me an email</a>.
+						<a href="mailto:nlandmanc@gmail.com">email me</a>.
 					</p>
 					<details>
 						<summary>Photo credits</summary>
@@ -148,10 +149,10 @@ const chapters = journey.map((chapter) => {
 		text-align: center;
 	}
 	h1 {
-		max-width: 10em;
+		max-width: 15em;
 		margin: 0 auto;
-		font-size: clamp(2.5rem, 5vw, 4.5rem);
-		line-height: 1;
+		font-size: clamp(2rem, 3.6vw, 3.25rem);
+		line-height: 1.1;
 		text-shadow: 0 0 1.25rem #f4ecd8, 0 0 0.5rem #f4ecd8;
 	}
 	.opening p {
@@ -179,7 +180,21 @@ const chapters = journey.map((chapter) => {
 	}
 	.farewell h2 {
 		margin: 0;
-		font-size: 3rem;
+		font-size: clamp(2.25rem, 5vw, 3rem);
+		line-height: 1;
+	}
+	@media (max-width: 720px) {
+		.opening {
+			padding-top: 70vh;
+		}
+		.farewell {
+			bottom: 1.25rem;
+			padding: 1.25rem 1.5rem;
+			font-size: 1.125rem;
+		}
+		.ending {
+			padding-bottom: 1.25rem;
+		}
 	}
 	.farewell p {
 		margin: 0.5rem 0 1rem;

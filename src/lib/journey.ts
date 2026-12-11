@@ -38,11 +38,11 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'lima',
 		pursuit: 'education',
 		place: 'Lima',
-		when: 'Where it starts',
+		when: 'Peru',
 		coordinates: [-77.04, -12.05],
 		story: [
-			'I grew up in Lima, Peru, bouncing around a lot of schools, often from different social classes.',
-			'For an extrovert, that was training. I learned to put myself in other people’s shoes and truly connect.',
+			'I grew up in Lima, Peru, where I bounced around a lot of schools, often from different social classes.',
+			'As an extrovert myself, this cultivated in me an appreciation and skill for understanding other people at a deeper level - putting myself in their shoes and trying to truly connect.',
 		],
 		panel: 'left',
 		photo: {
@@ -60,9 +60,8 @@ export const journey: (Stop | Voyage)[] = [
 		when: 'Age 13',
 		coordinates: [-104.97, 39.54],
 		story: [
-			'My parents decided to live the American dream, and we settled in suburban Colorado.',
-			'My high school had no computer science class and I didn’t speak English well, so I read about every kind of science I could find.',
-			'My first job was Chicken Master at Popeyes. My second was a summer at Google, as a wee noogler.',
+			'When I was 13, my parents decided to live the American dream and move to the US, where we settled in suburban Colorado.',
+			'Because I didn’t speak English well and lived in a homogeneously white American suburbia, I spent the majority of my time voraciously reading about all kinds of science in magazines and the internet.',
 		],
 		panel: 'right',
 		photo: {
@@ -80,8 +79,8 @@ export const journey: (Stop | Voyage)[] = [
 		when: '2011 to 2018',
 		coordinates: [-71.09, 42.36],
 		story: [
-			'I went to MIT to study biology and win a Nobel Prize. Two years in, I didn’t feel like I was getting smarter.',
-			'So I threw away my life’s plans and switched to computer science, with a master’s in machine learning along the way.',
+			'This led me to attend MIT, where I first studied biology in hopes of some day earning a Nobel Prize. Two years in and I just didn’t feel like I was getting smarter. Sure, I was learning how our biology works, but I wasn’t learning how to better problem solve - something I could observe in my math and computer science friends.',
+			'So I threw away all my life’s plans - incredibly scary to an OCD individual - and switched to computer science, getting a Masters along the way.',
 		],
 		panel: 'left',
 		photo: {
@@ -95,44 +94,44 @@ export const journey: (Stop | Voyage)[] = [
 		kind: 'voyage',
 		id: 'internships',
 		pursuit: 'internship',
-		place: 'Summers abroad',
+		place: 'Internships',
 		when: '2012 to 2018',
 		story: [],
 		ports: [
 			{
 				place: 'Uttarakhand',
 				when: '2012',
-				story: 'I lived in a Himalayan village, eight hours by car from the train station. I went vegetarian, learned some Hindi and spent some of the best months of my life.',
+				story: 'Spent one of the best three months of my life living in a remote village eight hours away by car from a train station four hours away from Delhi. Went vegetarian for three months (first non-veg meal was at a sacrificial lamb ritual) and learnt some basic Hindi along the way.',
 				coordinates: [79.6, 29.8],
 			},
 			{
 				place: 'Lusaka',
 				when: '2013',
-				story: 'I built a portable spirulina farm for a community health group in Zambia.',
+				story: 'Built a sustainable and portable spirulina farm for a local health community in the Linda compound, outside Lusaka.',
 				coordinates: [28.28, -15.41],
 			},
 			{
 				place: 'Karmiel',
 				when: '2013',
-				story: 'I pushed and pulled stem cells around until they decided to become muscle.',
+				story: 'Most stem cells have a magical property where you can nag them to death by pulling and pushing them around, and they might decide to become a specific type of muscle cell. This process is called mechanotransduction, and it’s what I researched in the holy land.',
 				coordinates: [35.3, 32.92],
 			},
 			{
 				place: 'Tokyo',
 				when: '2017',
-				story: 'I spent three wonderful months doing AI research for trading volatility.',
+				story: 'Spent three wonderful months in the other holy land, where I did some AI research for trading equity volatility.',
 				coordinates: [139.69, 35.68],
 			},
 			{
 				place: 'Cupertino',
 				when: '2018',
-				story: 'I built a piece of Siri at Apple. Not the one that says “I’m sorry, I didn’t catch that.”',
+				story: 'Developed an NLP component for a specific part of the Siri pipeline (no, not the one that says “I’m sorry, I didn’t catch that”).',
 				coordinates: [-122.03, 37.32],
 			},
 			{
 				place: 'Guangzhou',
 				when: '2018',
-				story: 'I moved bits around for self-driving cars at WeRide.',
+				story: 'Moving bits around at WeRide.ai.',
 				coordinates: [113.26, 23.13],
 			},
 		],
@@ -145,8 +144,8 @@ export const journey: (Stop | Voyage)[] = [
 		when: '2018 to 2022',
 		coordinates: [114.17, 22.3],
 		story: [
-			'I spent three and a half years as a quant at Shell Street Labs and BFAM Partners, trynna make some money.',
-			'Then I met Adriana. I told her an idea for a product, and the next day she had found the manufacturer, built a website and run some ads. We’ve been building together ever since.',
+			'I got my first job as a financial quant in Hong Kong, where I worked for three years. The job was very challenging yet deeply enriching as I got to work with some of the brightest minds I know.',
+			'When I met Adriana, I was fascinated by the way she got stuff done AND shamelessly promoted her work. Within two weeks of meeting, I told her an idea for a dropshipping product and the next day she had found the manufacturer, created a website, and ran some ads!',
 		],
 		panel: 'right',
 		photo: {
@@ -163,8 +162,8 @@ export const journey: (Stop | Voyage)[] = [
 		place: 'Here and there',
 		when: '2023 to 2024',
 		story: [
-			'Adriana and I started Try it on, an AI photography company, at the cusp of the AI boom. It made seven figures in five months.',
-			'We built it on the road. A lot of work, and a whole lot of fun.',
+			'Try it on: an AI Photography company started at the cusp of the AI boom (7 digits in 5 months).',
+			'Built while digital nomading. A lot of work, and a whole lot of fun!',
 		],
 		ports: [
 			{ place: 'Mexico', coordinates: [-99.1, 19.4] },
@@ -196,8 +195,8 @@ export const journey: (Stop | Voyage)[] = [
 		when: '2024',
 		coordinates: [-122.42, 37.77],
 		story: [
-			'We spent four months on Telegraph Hill, where nobody cares about your previous life.',
-			'They care about what you’re doing now, and how you can help each other. We left once, for Burning Man.',
+			'Nobody cares about your previous life. They care about what you’re doing now, and how they can help you or you can help them.',
+			'The side effects are that you’re A LOT more plugged in to your work.',
 		],
 		panel: 'right',
 		photo: {
@@ -211,10 +210,9 @@ export const journey: (Stop | Voyage)[] = [
 		kind: 'voyage',
 		id: 'wanderers',
 		pursuit: 'nomad',
-		place: 'Still wandering',
+		place: 'Digital nomad',
 		when: '2024 to 2026',
 		story: [
-			'Two dozen places so far, and counting.',
 		],
 		ports: [
 			{ place: 'Morocco', coordinates: [-7, 32] },
@@ -235,7 +233,7 @@ export const journey: (Stop | Voyage)[] = [
 		place: 'Bengaluru',
 		when: 'Today',
 		coordinates: [77.59, 12.97],
-		story: ['You are here, and so am I. I’m building GiGi Energy and Try it on.'],
+		story: [],
 		panel: 'left',
 		photo: {
 			subject: 'Vidhana Soudha, Bengaluru',
