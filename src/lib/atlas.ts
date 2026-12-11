@@ -12,6 +12,7 @@ export interface Anchor {
 	kind: 'stop' | 'port';
 	pursuit: Pursuit;
 	place: string;
+	country?: string;
 	label: 'left' | 'right';
 	x: number;
 	y: number;
@@ -154,8 +155,8 @@ export function buildAtlas(): Atlas {
 		outline: draw({ type: 'Sphere' }) ?? '',
 		anchors: journey.flatMap((chapter): Anchor[] =>
 			chapter.kind === 'stop'
-				? [{ kind: 'stop', pursuit: chapter.pursuit, place: chapter.place, label: chapter.label ?? 'right', ...at(...chapter.coordinates) }]
-				: chapter.ports.map((port) => ({ kind: 'port', pursuit: chapter.pursuit, place: port.place, label: 'right', ...at(...port.coordinates) })),
+				? [{ kind: 'stop', pursuit: chapter.pursuit, place: chapter.place, country: chapter.country, label: chapter.label ?? 'right', ...at(...chapter.coordinates) }]
+				: chapter.ports.map((port) => ({ kind: 'port', pursuit: chapter.pursuit, place: port.place, country: port.country, label: 'right', ...at(...port.coordinates) })),
 		),
 		seas: [
 			{ name: 'Atlantic Ocean', ...at(-38, 27), size: 34 },

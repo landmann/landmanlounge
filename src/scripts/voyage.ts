@@ -429,7 +429,8 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 		const labelled = isStop ? !overview || width > 720 : !overview && marker.place === here;
 		if (!labelled) continue;
 		const side = marker.label === 'left' ? -1 : 1;
-		pen.font = `${unit * (isStop ? 19 : 22)}px "IM Fell English"`;
+		const type = unit * (isStop ? 19 : 22);
+		pen.font = `${type}px "IM Fell English"`;
 		pen.textAlign = 'left';
 		const breadth = pen.measureText(marker.place).width;
 		const beside = side < 0 ? marker.x - unit * 16 - breadth : marker.x + unit * 16;
@@ -440,6 +441,10 @@ function drawMap([centerX, centerY, viewWidth]: ZoomView, sailed: number) {
 		pen.strokeText(marker.place, start, marker.y + unit * 24);
 		pen.fillStyle = ink;
 		pen.fillText(marker.place, start, marker.y + unit * 24);
+		if (!marker.country) continue;
+		pen.font = `${type * 0.75}px "IM Fell English"`;
+		pen.strokeText(marker.country, start, marker.y + unit * 24 + type * 0.85);
+		pen.fillText(marker.country, start, marker.y + unit * 24 + type * 0.85);
 	}
 
 	const leg = sailed - Math.floor(sailed);

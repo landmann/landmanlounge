@@ -32,6 +32,7 @@ const pace = isTold ? 110 : 50;
 									<h3>
 										{port.place}, {port.when}
 									</h3>
+									<p class="country">{port.country}</p>
 									<p>{port.story}</p>
 								</>
 							) : (
@@ -79,6 +80,10 @@ const pace = isTold ? 110 : 50;
 	}
 	li p {
 		margin-top: 0.25rem;
+	}
+	li .country {
+		margin: 0;
+		font-size: 1rem;
 	}
 	.when {
 		margin-top: 0.25rem;

@@ -5,7 +5,8 @@ export interface Stop {
 	id: string;
 	pursuit: Pursuit;
 	place: string;
-	when: string;
+	country: string;
+	when?: string;
 	territory: string;
 	coordinates: [longitude: number, latitude: number];
 	story: string[];
@@ -19,6 +20,7 @@ export interface Port {
 	when?: string;
 	story?: string;
 	territory?: string;
+	country?: string;
 	coordinates: [longitude: number, latitude: number];
 }
 
@@ -40,8 +42,8 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'lima',
 		pursuit: 'education',
 		place: 'Lima',
+		country: 'Peru',
 		territory: 'Peru',
-		when: 'Peru',
 		coordinates: [-77.04, -12.05],
 		story: [
 			'I grew up in Lima, Peru, where I bounced around a lot of schools, often from different social classes.',
@@ -60,6 +62,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'colorado',
 		pursuit: 'education',
 		place: 'Colorado',
+		country: 'United States',
 		territory: 'Colorado',
 		when: 'Age 13',
 		coordinates: [-104.97, 39.54],
@@ -80,6 +83,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'cambridge',
 		pursuit: 'education',
 		place: 'Cambridge',
+		country: 'United States',
 		territory: 'Massachusetts',
 		when: '2011 to 2018',
 		coordinates: [-71.09, 42.36],
@@ -105,6 +109,7 @@ export const journey: (Stop | Voyage)[] = [
 		ports: [
 			{
 				place: 'Uttarakhand',
+				country: 'India',
 				territory: 'India',
 				when: '2012',
 				story: 'Spent one of the best three months of my life living in a remote village eight hours away by car from a train station four hours away from Delhi. Went vegetarian for three months (first non-veg meal was at a sacrificial lamb ritual) and learnt some basic Hindi along the way.',
@@ -112,6 +117,7 @@ export const journey: (Stop | Voyage)[] = [
 			},
 			{
 				place: 'Lusaka',
+				country: 'Zambia',
 				territory: 'Zambia',
 				when: '2013',
 				story: 'Built a sustainable and portable spirulina farm for a local health community in the Linda compound, outside Lusaka.',
@@ -119,6 +125,7 @@ export const journey: (Stop | Voyage)[] = [
 			},
 			{
 				place: 'Karmiel',
+				country: 'Israel',
 				territory: 'Israel',
 				when: '2013',
 				story: 'Most stem cells have a magical property where you can nag them to death by pulling and pushing them around, and they might decide to become a specific type of muscle cell. This process is called mechanotransduction, and it’s what I researched in the holy land.',
@@ -126,6 +133,7 @@ export const journey: (Stop | Voyage)[] = [
 			},
 			{
 				place: 'Tokyo',
+				country: 'Japan',
 				territory: 'Japan',
 				when: '2017',
 				story: 'Spent three wonderful months in the other holy land, where I did some AI research for trading equity volatility.',
@@ -133,6 +141,7 @@ export const journey: (Stop | Voyage)[] = [
 			},
 			{
 				place: 'Cupertino',
+				country: 'United States',
 				territory: 'California',
 				when: '2018',
 				story: 'Developed an NLP component for a specific part of the Siri pipeline (no, not the one that says “I’m sorry, I didn’t catch that”).',
@@ -140,6 +149,7 @@ export const journey: (Stop | Voyage)[] = [
 			},
 			{
 				place: 'Guangzhou',
+				country: 'China',
 				territory: 'China',
 				when: '2018',
 				story: 'Moving bits around at WeRide.ai.',
@@ -152,6 +162,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'hong-kong',
 		pursuit: 'work',
 		place: 'Hong Kong',
+		country: 'China',
 		territory: 'Hong Kong',
 		when: '2018 to 2022',
 		coordinates: [114.17, 22.3],
@@ -203,6 +214,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'san-francisco',
 		pursuit: 'work',
 		place: 'San Francisco',
+		country: 'United States',
 		territory: 'California',
 		label: 'left',
 		when: '2024',
@@ -244,6 +256,7 @@ export const journey: (Stop | Voyage)[] = [
 		id: 'bengaluru',
 		pursuit: 'work',
 		place: 'Bengaluru',
+		country: 'India',
 		territory: 'India',
 		when: 'Today',
 		coordinates: [77.59, 12.97],

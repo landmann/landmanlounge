@@ -14,7 +14,8 @@ const { stop } = Astro.props;
 		<img src={`/about/${stop.id}.webp`} width="2000" height="1250" alt={`Engraving of ${stop.photo.subject}`} loading="lazy" decoding="async" />
 		<div class:list={['note', stop.panel]}>
 			<h2>{stop.place}</h2>
-			<p class="when">{stop.when}</p>
+			<p class="country">{stop.country}</p>
+			{stop.when && <p class="when">{stop.when}</p>}
 			{stop.story.map((line) => <p>{line}</p>)}
 		</div>
 	</div>
@@ -74,6 +75,10 @@ const { stop } = Astro.props;
 	}
 	.note p {
 		margin: 0.75rem 0 0;
+	}
+	.note .country {
+		margin-top: 0.25rem;
+		font-size: 1rem;
 	}
 	.note .when {
 		margin-top: 0.25rem;
