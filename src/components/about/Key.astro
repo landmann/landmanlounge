@@ -1,0 +1,70 @@
+---
+import { pursuits } from '../../lib/pursuits';
+---
+
+<ul class="key" aria-label="Map key">
+	{
+		Object.entries(pursuits).map(([id, { name, color, dash, drawing }]) => (
+			<li data-pursuit={id} style={`color: ${color}`}>
+				<svg class="drawing" viewBox="-34 -49 68 55" width="68" height="55" fill="none" stroke="#3b2a1a" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+					<path d={drawing.body} fill="#faf5e6" />
+					<path d={drawing.wash} fill="#faf5e6" stroke="none" />
+					<path d={drawing.wash} fill={color} fill-opacity="0.62" />
+					<path d={drawing.lines} stroke-width="0.9" />
+					<path d={drawing.hatching} stroke-width="0.45" />
+				</svg>
+				<svg class="line" viewBox="0 0 48 6" width="48" height="6" aria-hidden="true">
+					<path d="M2 3 H46" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray={dash.join(' ') || undefined} />
+				</svg>
+				<span>{name}</span>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.key {
+		position: fixed;
+		z-index: 2;
+		top: 1.25rem;
+		right: max(1.25rem, 3vw);
+		display: flex;
+		gap: 1.5rem;
+		margin: 0;
+		padding: 0.9rem 1.25rem 0.75rem;
+		border: 1px solid var(--ink-line);
+		outline: 1px solid var(--ink-line);
+		outline-offset: -6px;
+		background: var(--paper);
+		list-style: none;
+		font-size: 1.125rem;
+		line-height: 1.2;
+	}
+	li {
+		display: grid;
+		justify-items: center;
+		gap: 0.25rem;
+		white-space: nowrap;
+		transition: opacity 200ms ease;
+	}
+	.key:has(:global(.is-here)) li:not(:global(.is-here)) {
+		opacity: 0.45;
+	}
+	@media (max-width: 720px) {
+		.key {
+			top: 4rem;
+			left: 1.25rem;
+			justify-content: space-between;
+			gap: 0.25rem;
+			padding: 0.6rem 0.9rem 0.5rem;
+			font-size: 0.875rem;
+		}
+		li {
+			gap: 0.1rem;
+		}
+		.drawing {
+			width: 46px;
+			height: 37px;
+		}
+	}
+</style>

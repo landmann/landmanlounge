@@ -15,8 +15,8 @@ export async function GET(context) {
 		items: allPosts.map((post) => ({
 			...post.data,
 			link: post.collection === 'geopolitics' 
-				? `/geopolitics/${post.slug}/` 
-				: `/essays/${post.slug}/`,
+				? `/geopolitics/${post.id}/` 
+				: `/essays/${post.id}/`,
 		})),
 	});
 }

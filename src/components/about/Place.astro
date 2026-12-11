@@ -1,0 +1,82 @@
+---
+import type { Stop } from '../../lib/journey';
+import { pursuits } from '../../lib/pursuits';
+
+interface Props {
+	stop: Stop;
+}
+
+const { stop } = Astro.props;
+---
+
+<section class="place" data-scene="place" id={stop.id} style={`--route: ${pursuits[stop.pursuit].color}`}>
+	<div class="frame">
+		<img src={`/about/${stop.id}.webp`} width="2000" height="1250" alt={`Engraving of ${stop.photo.subject}`} loading="lazy" decoding="async" />
+		<div class:list={['note', stop.panel]}>
+			<h2>{stop.place}</h2>
+			<p class="when">{stop.when}</p>
+			{stop.story.map((line) => <p>{line}</p>)}
+		</div>
+	</div>
+</section>
+
+<style>
+	.place {
+		height: 340vh;
+	}
+	.frame {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		height: 100svh;
+		overflow: clip;
+	}
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 0;
+	}
+	:global(.voyage) img {
+		opacity: min(1, calc(var(--ink, 0) * 4));
+		transform: scale(var(--drift, 1.1));
+		mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--reach, 0%) - 24%), transparent var(--reach, 0%));
+	}
+	.note {
+		position: absolute;
+		bottom: 9vh;
+		width: min(27rem, calc(100% - 2.5rem));
+		padding: 1.75rem 2rem 1.5rem;
+		background: var(--paper);
+		border: 1px solid var(--ink-line);
+		outline: 1px solid var(--ink-line);
+		outline-offset: -7px;
+	}
+	.left {
+		left: max(1.25rem, 6vw);
+	}
+	.right {
+		right: max(1.25rem, 6vw);
+	}
+	:global(.voyage) .note {
+		opacity: var(--words, 0);
+		visibility: hidden;
+	}
+	:global(.voyage) .is-open .note {
+		visibility: visible;
+	}
+	h2 {
+		font-size: clamp(2.5rem, 5vw, 3.5rem);
+		line-height: 1;
+		margin: 0;
+	}
+	.note p {
+		margin: 0.75rem 0 0;
+	}
+	.note .when {
+		margin-top: 0.25rem;
+		color: var(--route);
+	}
+</style>

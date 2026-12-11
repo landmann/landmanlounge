@@ -1,0 +1,134 @@
+---
+import type { Voyage } from '../../lib/journey';
+import { pursuits } from '../../lib/pursuits';
+
+interface Props {
+	voyage: Voyage;
+	firstAnchor: number;
+}
+
+const { voyage, firstAnchor } = Astro.props;
+const isTold = voyage.ports.some((port) => port.story);
+const pace = isTold ? 110 : 50;
+---
+
+<section
+	class="passage"
+	data-scene="voyage"
+	id={voyage.id}
+	style={`--route: ${pursuits[voyage.pursuit].color}; height: ${100 + voyage.ports.length * pace}vh`}
+>
+	<div class="frame">
+		<div class:list={['note', { told: isTold }]}>
+			<h2>{voyage.place}</h2>
+			<p class="when">{voyage.when}</p>
+			{voyage.story.map((line) => <p>{line}</p>)}
+			<ol>
+				{
+					voyage.ports.map((port, index) => (
+						<li data-port={firstAnchor + index}>
+							{isTold ? (
+								<>
+									<h3>
+										{port.place}, {port.when}
+									</h3>
+									<p>{port.story}</p>
+								</>
+							) : (
+								port.place
+							)}
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</div>
+</section>
+
+<style>
+	.frame {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		height: 100svh;
+	}
+	.note {
+		position: absolute;
+		left: max(1.25rem, 6vw);
+		bottom: 9vh;
+		width: min(27rem, calc(100% - 2.5rem));
+		padding: 1.75rem 2rem 1.5rem;
+		background: var(--paper);
+		border: 1px solid var(--ink-line);
+		outline: 1px solid var(--ink-line);
+		outline-offset: -7px;
+	}
+	h2 {
+		margin: 0;
+		font-size: clamp(2.25rem, 4.5vw, 3rem);
+		line-height: 1;
+	}
+	h3 {
+		margin: 0;
+		font-size: 1.5rem;
+		font-weight: 400;
+		color: inherit;
+	}
+	p {
+		margin: 0.75rem 0 0;
+	}
+	li p {
+		margin-top: 0.25rem;
+	}
+	.when {
+		margin-top: 0.25rem;
+		color: var(--route);
+	}
+	ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.75rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 1.125rem;
+	}
+	li {
+		transition: opacity 200ms ease, color 200ms ease;
+	}
+	.told ol {
+		display: grid;
+		gap: 1rem;
+		font-size: inherit;
+	}
+	:global(.voyage) li {
+		opacity: 0.35;
+	}
+	:global(.voyage) li:global(.is-seen) {
+		opacity: 1;
+	}
+	:global(.voyage) li:global(.is-here) {
+		opacity: 1;
+		color: var(--route);
+	}
+	:global(.voyage) .told li {
+		grid-area: 1 / 1;
+		color: inherit;
+		opacity: 0;
+		visibility: hidden;
+	}
+	:global(.voyage) .told li:global(.is-here) {
+		opacity: 1;
+		visibility: visible;
+	}
+	@media (max-width: 720px) {
+		.note {
+			bottom: 1.25rem;
+			padding: 1.25rem 1.5rem;
+			font-size: 1.125rem;
+		}
+		ol {
+			font-size: 1rem;
+		}
+	}
+</style>

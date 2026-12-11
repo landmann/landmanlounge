@@ -1,52 +1,198 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import '@fontsource/im-fell-english/400.css';
+import '@fontsource/im-fell-english/400-italic.css';
+import BaseHead from '../components/BaseHead.astro';
+import Key from '../components/about/Key.astro';
+import Passage from '../components/about/Passage.astro';
+import Place from '../components/about/Place.astro';
+import { buildAtlas } from '../lib/atlas';
+import { journey } from '../lib/journey';
+
+const atlas = JSON.stringify(buildAtlas());
+const stops = journey.filter((chapter) => chapter.kind === 'stop');
+let sailed = 0;
+const chapters = journey.map((chapter) => {
+	const firstAnchor = sailed;
+	sailed += chapter.kind === 'stop' ? 1 : chapter.ports.length;
+	return { chapter, firstAnchor };
+});
 ---
 
-<Layout
-	title="Brief Bio"
-	description=""
-	pubDate={new Date('January 28 2023')}
-	heroImage="/san-francisco.jpg"
->
-	<p>
-		They say interesting people are noticeable by the unpredictability of their interests.
-		The physicist who listens to heavy metal. The mathematician who picks safes. Unfortunately 
-		for us, it's hard for me to ascribe myself to any given duality, which is why I'm writing
-		this piece.  Due to the aforestated reasons, it will be very tricky to keep this document
-		updated, so I'll strive to write in a factual, timeless way.
-	</p>
-	<p>
-		My life has been a windy road led by both my curiosity and strong external forces.  
-		I grew up in Lima, Peru, where I bounced around a lot of schools, often from different social classes.  
-		As an extrovert myself, this cultivated in me an appreciation and skill for understanding 
-		other people at a deeper level - putting myself in their shoes and trying to truly connect.  
-		When I was 13, my parents decided to live the American dream and move to the US, where we settled 
-		in suburban Colorado. My high school was quite mediocre. No computer science class and no students 
-		attending Ivy league schools other than a few football players. But math and science came easy and 
-		because I didn’t speak English well and lived in a homogeneously white American suburbia, I spent 
-		the majority of my time voraciously reading about all kinds of science in magazines and the internet.  
-		This led me to attend MIT, where I first studied biology in hopes of some day earning a Nobel Prize. 
-		Two years in and I just didn’t feel like I was getting smarter.  Sure, I was learning how our biology works, 
-		but I wasn’t learning how to better problem solve - something I could observe in my math and computer 
-		science friends.  So I threw away all my life’s plans - incredibly scary to an OCD individual, and 
-		switched to computer science, getting a Masters along the way.  Seven internships in six different countries 
-		later, I got my first job as a financial quant in Hong Kong, where I worked for three years.  
-		The job was very challenging yet deeply enriching as I got to work with some of the brightest minds I know. 
-	</p>
-	<p>
-		Now about me as a founder.  I never explicitly visualized myself being a founder, but I did 
-		love experimenting and tinkering with technology, often led by my own desire to fix problems 
-		I observed around the world.  It’s often the case with good students, however, that 
-		perfectionism inhibits their ability to complete their ideas and put them out there for fear of 
-		judgment - for fear of disappointing others.  When I met Adriana, I was fascinated by the way 
-		she got stuff done AND shamelessly promoted her work. Within two weeks of meeting, I told 
-		her an idea for a dropshipping product and the next day she had found the manufacturer, 
-		created a website, and ran some ads!  It’s been almost four years and we have been building 
-		stuff together since then. I still get a funny feeling in the stomach when I put myself out there, 
-		but she’s empowered me to overcome that and try to share more of my ideas with the world.
-	</p>
-	<p>
-		So here we are! If you'd like to get in touch with me, feel free to drop me a line at
-		nlandmanc@gmail.com. Would be happy to hear from you anytime.
-	</p>
-</Layout>
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title="About Nathan Landman"
+			description="From Lima to Bengaluru, by way of Colorado, Cambridge, Hong Kong and San Francisco."
+		/>
+	</head>
+	<body class="about">
+		<canvas id="chart" aria-hidden="true"></canvas>
+		<a class="home" href="/">Landman Lounge</a>
+		<Key />
+		<main>
+			<section class="opening" data-scene="open">
+				<h1>From Lima to Bengaluru, the long way round</h1>
+				<p>Scroll to set sail.</p>
+			</section>
+			{
+				chapters.map(({ chapter, firstAnchor }) =>
+					chapter.kind === 'stop' ? (
+						<Place stop={chapter} />
+					) : (
+						<Passage voyage={chapter} firstAnchor={firstAnchor} />
+					),
+				)
+			}
+			<section class="ending" data-scene="end">
+				<div class="farewell">
+					<h2>And so on</h2>
+					<p>
+						<a href="/essays">Read my writing</a>, <a href="https://book.landmanlounge.com">book a chat</a> or{' '}
+						<a href="mailto:nlandmanc@gmail.com">send me an email</a>.
+					</p>
+					<details>
+						<summary>Photo credits</summary>
+						<ul>
+							{
+								stops.map(({ photo }) => (
+									<li>
+										<a href={photo.source}>{photo.subject}</a> by {photo.author}, {photo.license}, redrawn as an engraving
+									</li>
+								))
+							}
+						</ul>
+					</details>
+				</div>
+			</section>
+		</main>
+		<script id="atlas" type="application/json" is:inline set:html={atlas} />
+		<script>
+			import '../scripts/voyage';
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	html:has(body.about) {
+		background: #f4ecd8;
+		overflow-x: clip;
+	}
+	body.about {
+		--paper: #faf5e6;
+		--ink-line: #3b2a1a;
+		--route: #a63a24;
+		background: none;
+		color: #3b2a1a;
+		font-family: 'IM Fell English', serif;
+		font-size: 1.25rem;
+		line-height: 1.4;
+	}
+	body.about :is(h1, h2) {
+		font-weight: 400;
+		color: inherit;
+		text-wrap: balance;
+	}
+	body.about a {
+		color: var(--route);
+		text-underline-offset: 0.15em;
+	}
+	body.about a:hover {
+		color: var(--ink-line);
+	}
+	body.about a:focus-visible {
+		outline: 2px solid var(--route);
+		outline-offset: 3px;
+	}
+	body.about a:active {
+		opacity: 0.7;
+	}
+	body.about *,
+	body.about *::before {
+		box-sizing: border-box;
+	}
+	body.about main {
+		width: auto;
+		max-width: none;
+		padding: 0;
+	}
+	body.about::after {
+		content: '';
+		position: fixed;
+		inset: 0;
+		pointer-events: none;
+		box-shadow: inset 0 0 14vmin rgba(120, 84, 40, 0.28);
+	}
+</style>
+
+<style>
+	#chart {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+	}
+	.home {
+		position: fixed;
+		z-index: 2;
+		top: 1.25rem;
+		left: max(1.25rem, 3vw);
+		padding: 0.15rem 0.6rem;
+		background: var(--paper);
+		text-decoration: none;
+	}
+	.opening {
+		height: 130vh;
+		padding: 50vh 1.25rem 0;
+		text-align: center;
+	}
+	h1 {
+		max-width: 10em;
+		margin: 0 auto;
+		font-size: clamp(2.5rem, 5vw, 4.5rem);
+		line-height: 1;
+		text-shadow: 0 0 1.25rem #f4ecd8, 0 0 0.5rem #f4ecd8;
+	}
+	.opening p {
+		margin: 1.25rem 0 0;
+		font-size: 1.5rem;
+		text-shadow: 0 0 0.6rem #f4ecd8, 0 0 0.3rem #f4ecd8;
+	}
+	.ending {
+		display: grid;
+		align-items: end;
+		min-height: 200vh;
+		padding: 0 1.25rem 8vh;
+	}
+	.farewell {
+		position: sticky;
+		bottom: 8vh;
+		justify-self: center;
+		width: min(30rem, 100%);
+		padding: 1.75rem 2rem;
+		background: var(--paper);
+		border: 1px solid var(--ink-line);
+		outline: 1px solid var(--ink-line);
+		outline-offset: -7px;
+		text-align: center;
+	}
+	.farewell h2 {
+		margin: 0;
+		font-size: 3rem;
+	}
+	.farewell p {
+		margin: 0.5rem 0 1rem;
+	}
+	details {
+		font-size: 1rem;
+	}
+	summary {
+		cursor: pointer;
+	}
+	details ul {
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>
